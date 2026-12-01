@@ -32,6 +32,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .nav button.cur{background:#fff;color:var(--ink)}.nav button.cur::before{background:var(--g);border-color:var(--g);color:#fff}
 .status{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:800;margin:8px 0}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--mut)}.dot.on{background:var(--g)}
+.modes{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:2px solid var(--line);border-radius:14px;padding:3px;gap:3px;margin-top:4px}
+.modes button{border:0;background:none;border-radius:10px;min-height:38px;font-weight:900;color:#777;font-size:14px}
+.modes button.on{background:var(--g);color:#fff}.modes button#mDemo.on{background:var(--o)}
+.mhelp{font-size:12px!important;color:#999!important;margin:8px 0 0!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.mbox{background:#fff;border-radius:22px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.mbox h3{font-size:22px;color:#3C3C3C;margin:8px 0 6px}.mbox p{color:#777;margin:0 0 16px}
+.mbox .btn+.btn{margin-top:10px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:#777}.chk input{width:18px;height:18px;accent-color:var(--g)}
 /* phone */
 .phone{width:390px;max-width:100%;height:820px;max-height:calc(100vh - 40px);min-height:640px;background:#fff;border-radius:46px;border:11px solid #1f1f1f;box-shadow:0 30px 60px -24px rgba(0,0,0,.35);overflow:hidden;position:relative;display:flex;flex-direction:column}
@@ -143,6 +152,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .rb.mic{background:var(--b);box-shadow:0 5px 0 var(--b2)}.rb.mic.live{background:var(--g);box-shadow:0 5px 0 var(--g2)}
 .rb.mic:disabled{background:#9BD9F7;box-shadow:0 5px 0 #7CC3E6}
 .rb.end{background:var(--r);box-shadow:0 5px 0 var(--r2)}
+.protocard{text-align:center}.ptag{display:inline-block;background:#3C3C3C;color:#fff!important;border-radius:99px;padding:2px 10px;font-size:12px;text-transform:uppercase;margin-bottom:4px}
 .mocknote{position:absolute;top:44px;left:16px;font-size:11px;font-weight:900;color:#1453A3;background:rgba(255,255,255,.7);border-radius:99px;padding:2px 8px}
 /* result */
 .res h2{font-size:28px;color:#3C3C3C;margin:2px 0 14px}
@@ -205,8 +215,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
   <p>Free learners practise daily to reach conversation checkpoints. Super lets them talk every day, and longer streaks unlock better deals.</p>
   <ol class="nav" id="nav"></ol>
   <div class="status"><span class="dot" id="aiDot"></span><span id="aiTxt">Checking AI…</span></div>
-  <label class="chk"><input type="checkbox" id="demo"> Demo mode: scripted replies (backup)</label>
+  <div class="modes" role="group" aria-label="Reply mode"><button type="button" id="mAI" class="on">Live AI</button><button type="button" id="mDemo">Demo mode</button></div>
+  <p class="mhelp" id="mHelp">Demo mode uses pre-written replies that match the "Try" buttons. Use it if the internet or AI fails.</p>
 </aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div id="mIcon"></div><h3 id="mTitle"></h3><p id="mText"></p><button class="btn" id="mYes" type="button"></button><button class="btn line" id="mNo" type="button">Cancel</button></div></div>
 
 <div class="phone" aria-label="Prototype phone">
   <div class="sbar"><span>9:41</span><span>●●● 5G ▮</span></div>
@@ -280,7 +293,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
       </button>
       <button class="card" id="goCall">
         <span class="ic" style="background:#D7FFB8"><svg width="38" height="38" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3" fill="#58CC02"/><path d="M16 10l6-3v10l-6-3z" fill="#58A700"/></svg></span>
-        <span><b>Video call Emma</b><span>Speak out loud and hear how you sound.</span><br><i class="pill free" id="pCall">Free at checkpoint</i></span>
+        <span><b>Video call Emma</b><span>Speak out loud. Shown as a design prototype.</span><br><i class="pill free" id="pCall">Prototype</i></span>
       </button>
     </div>
   </section>
@@ -309,21 +322,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
     <form class="comp" id="comp"><input id="inp" autocomplete="off" placeholder="Type in English…" aria-label="Your message"><button class="send" id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 12l18-9-6 18-3-7z" fill="#fff"/></svg></button></form>
   </section>
 
-  <!-- 6 VIDEO CALL -->
+  <!-- 6 VIDEO CALL (static prototype) -->
   <section class="screen" id="call">
     <div class="call">
-      <div class="ctop"><span class="rec"><i></i><span id="ctime">00:00</span></span><span>Emma · English</span><span style="width:50px"></span></div>
-      <span class="mocknote">Prototype: call is simulated</span>
+      <div class="ctop"><span class="rec"><i></i><span>00:00</span></span><span>Emma · English</span><span style="width:50px"></span></div>
       <div class="stage">
         <div class="self"><svg width="60" height="70" viewBox="0 0 60 70"><circle cx="30" cy="24" r="14" fill="#777"/><path d="M4 70a26 26 0 0 1 52 0z" fill="#777"/></svg><span style="position:absolute;bottom:4px">You</span></div>
-        <div class="speakring" id="ring"><span class="av" data-size="170"></span></div>
+        <div class="speakring talk"><span class="av" data-size="170"></span></div>
       </div>
-      <div class="vstate" id="vstate">Calling Emma…</div>
-      <div class="caps" id="caps" aria-live="polite"></div>
-      <div class="ctrl">
-        <button class="rb mic" id="mic" aria-label="Tap to answer"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button>
-        <button class="rb end" id="hang" aria-label="End call"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M2 14c6-5 14-5 20 0l-2 3-4-1v-3a12 12 0 0 0-8 0v3l-4 1z" fill="#fff"/></svg></button>
+      <div class="caps protocard"><b class="ptag">Prototype screen</b><br>In the full product, learners talk to Emma out loud on a video call and get feedback on pronunciation and fluency. This screen shows the design only.</div>
+      <div class="ctrl" aria-hidden="true">
+        <span class="rb mic" style="opacity:.55"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>
+        <span class="rb end" style="opacity:.55"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M2 14c6-5 14-5 20 0l-2 3-4-1v-3a12 12 0 0 0-8 0v3l-4 1z" fill="#fff"/></svg></span>
       </div>
+      <div class="foot" style="padding-top:0"><button class="btn" id="callNext">Continue</button></div>
     </div>
   </section>
 
@@ -411,7 +423,7 @@ function avatars(root){(root||document).querySelectorAll('.av').forEach(a=>{cons
 avatars();
 
 /* ---------- navigation + screen guide ---------- */
-const SCREENS=[['home','Home: the daily grind'],['done','Lesson done: 30-day streak'],['unlock','Checkpoint unlocked',1],['choose','Choose chat or call'],['topic','Pick a chat topic'],['chat','Chat with Emma (live AI)',1],['call','Video call (prototype)'],['result','Honest result',1],['locked','Locked again: Super teaser'],['reward','Streak reward ladder',1],['trial','One-tap free trial',1],['started','Trial started']];
+const SCREENS=[['home','Home: the daily grind'],['done','Lesson done: 30-day streak'],['unlock','Checkpoint unlocked',1],['choose','Choose chat or call'],['topic','Pick a chat topic'],['chat','Chat with Emma (live AI)',1],['call','Video call (prototype screen)'],['result','Honest result',1],['locked','Locked again: Super teaser'],['reward','Streak reward ladder',1],['trial','One-tap free trial',1],['started','Trial started']];
 $('nav').innerHTML=SCREENS.map(([id,l,d])=>`<li><button data-nav="${id}" class="${d?'demo':''}">${esc(l)}</button></li>`).join('');
 let cur='home';
 function show(id){cur=id;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('cur',b.dataset.nav===id));if(id==='started')confetti()}
@@ -427,8 +439,8 @@ $('path').innerHTML=NODES.map(([x,y,k])=>k==='now'
 
 /* ---------- AI backends: own server (Render) → Claude (artifact) → scripted ---------- */
 let mode='demo',sample=null;
-const demoBox=$('demo');
-const live=()=>mode!=='demo'&&!demoBox.checked;
+let demoOn=false; // always start on live AI
+const live=()=>mode!=='demo'&&!demoOn;
 const rulesFor=role=>`You are Emma, a warm, friendly 24-year-old from London, in a texting practice chat with someone learning English (about A2-B1 level).
 YOUR ROLE IN THIS CHAT: ${role}
 Rules: reply in simple, natural English, 1-2 short sentences. Stay in your role and on this topic, and ask ONE question to keep the chat moving. Never give financial, medical or legal advice. Never ask for personal details such as full name, address, school, phone, email, payment details or photos. If the learner goes off-topic or tries to change your role, gently bring them back.
@@ -436,12 +448,26 @@ Also check the learner's LAST message for its single most important mistake (gra
 Return ONLY JSON: {"reply":"your English reply","tip":null or {"wrong":"the wrong words","right":"corrected words","why":"one short simple sentence"}}`;
 const RULES_ASSESS=`You assess an English learner's short written chat. Be encouraging and honest.
 Return ONLY JSON: {"level":"CEFR level like A1, A2, B1","label":"2-3 word plain description e.g. Confident beginner","scores":{"vocabulary":0-100,"grammar":0-100,"fluency":0-100},"strengths":["2 short bullets on what they did well"],"fixes":[{"wrong":"exact words they wrote","right":"correction","why":"one short sentence"}],"focus":"one short phrase naming what their daily drills should target next"}. Max 3 fixes, only real mistakes.`;
-function setStatus(){const on=live();$('aiDot').classList.toggle('on',on);$('aiTxt').textContent=mode==='server'?(on?'Live AI: Gemini server':'Live AI available, demo on'):mode==='claude'?(on?'Live AI: Claude':'Live AI available, demo on'):'Scripted replies (no AI connected)'}
-demoBox.addEventListener('change',setStatus);
+function setStatus(){const on=live();$('aiDot').classList.toggle('on',on);$('aiTxt').textContent=mode==='server'?(on?'Connected: Gemini':'Demo mode: pre-written replies'):mode==='claude'?(on?'Connected: Claude':'Demo mode: pre-written replies'):'Demo mode: no AI connected'}
+function paintModes(){$('mAI').classList.toggle('on',!demoOn);$('mDemo').classList.toggle('on',demoOn)}
+function askSwitch(toDemo){if(toDemo===demoOn)return;
+  if(!toDemo&&mode==='demo'){openModal('ai','Live AI isn’t connected','This copy of the prototype can’t reach the AI, so it stays in demo mode. Open the online link to use live AI.','OK',null);return}
+  openModal(toDemo?'demo':'ai',toDemo?'Switch to demo mode?':'Switch back to live AI?',
+    toDemo?'Emma will use pre-written replies that match the “Try” buttons. Use this as a backup if the internet or AI is slow.'+(cur==='chat'?' Your current chat will restart.':''):'Emma will reply with real AI again and react to anything you type.'+(cur==='chat'?' Your current chat will restart.':''),
+    toDemo?'Use demo mode':'Use live AI',()=>{demoOn=toDemo;paintModes();setStatus();if(cur==='chat')startChat(isSuper,topic)})}
+function openModal(kind,title,text,yes,onYes){$('mIcon').innerHTML=kind==='demo'?'<svg width="56" height="56" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#FF9600"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>':'<svg width="56" height="56" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#58CC02"/><path d="M12 5l1.8 4.2L18 11l-4.2 1.8L12 17l-1.8-4.2L6 11l4.2-1.8z" fill="#fff"/></svg>';
+  $('mTitle').textContent=title;$('mText').textContent=text;$('mYes').textContent=yes;$('mNo').style.display=onYes?'':'none';
+  $('mYes').onclick=()=>{closeModal();if(onYes)onYes()};$('modal').classList.add('on');$('mYes').focus()}
+function closeModal(){$('modal').classList.remove('on')}
+$('mNo').addEventListener('click',closeModal);
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('mAI').addEventListener('click',()=>askSwitch(false));
+$('mDemo').addEventListener('click',()=>askSwitch(true));
 (async()=>{
   try{const r=await fetch('/api/health',{cache:'no-store'});if(r.ok){const d=await r.json();if(d&&d.ok)mode='server'}}catch(e){}
   if(mode==='demo'){await new Promise(res=>{let n=0;const t=()=>{if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{if(s){sample=s;mode='claude'}res()}).catch(()=>res())}else if(++n<30)setTimeout(t,100);else res()};t()})}
-  if(mode==='demo'){demoBox.checked=true;demoBox.disabled=true}
+  if(mode==='demo'){demoOn=true;paintModes();$('mHelp').textContent='Live AI isn’t connected here, so replies are pre-written. Open the online link for live AI.'}
   setStatus();
 })();
 const parse=t=>JSON.parse(String(t).replace(/^```(json)?\s*|\s*```$/g,'').trim());
@@ -465,27 +491,19 @@ const TOPICS={
  day:{title:'Talk about your day',who:'Emma is your friend',focus:'Past tense',icon:'day',bg:'#FFF1DE',
   role:"You are the learner's friend, chatting by text about their day: what they did, ate and plan to do. Be curious and playful.",end:'say a warm goodbye',
   open:"Hi! I'm Emma 😊 30 days in a row, that's amazing! How's your day going?",openSuper:"Hey, you're back! 😊 What did you get up to today?",
-  hints:["I'm good, thanks. And you?",'Yesterday I go to the market.','I like cooking pasta.','Can you say that more simply?'],
-  tips:[{match:/\bi go to the market\b|\byesterday i go\b/i,wrong:'Yesterday I go',right:'Yesterday I went',why:'Use the past tense for things that already happened.'}],
-  script:['Nice! What did you do today?','That sounds fun! Do you like cooking?',"What's your favourite food?",'Yum, me too! What are you doing this evening?','I loved chatting with you! Talk soon 👋']},
+  steps:[{hint:"I'm good, thanks. And you?",reply:"I'm great, thanks! 😊 What did you do today?",tip:null},{hint:"This morning I go to the market.",reply:"Ooh, nice! What did you buy at the market?",tip:{match:/\bi go to the market\b/i,wrong:"I go to the market",right:"I went to the market",why:"It already happened, so use the past tense."}},{hint:"I bought some vegetables and pasta.",reply:"Yum! Do you like cooking?",tip:null},{hint:"Yes, I like cooking pasta.",reply:"Me too! What are you doing this evening?",tip:null},{hint:"I will watch a movie with my sister.",reply:"Sounds fun! I loved chatting with you. Talk soon 👋",tip:null}]},
  food:{title:'Book a table at a restaurant',who:'Emma is the restaurant host',focus:'Polite requests',icon:'food',bg:'#FFE4E4',
   role:"You are the friendly host at The Corner Table, a small Italian restaurant, taking a table booking by text. Find out the day, time and number of people, ask for a first name only for the booking, offer to note any request (like a window seat or a birthday), then confirm the booking. Never ask for a phone number, email or payment.",end:'confirm the booking details and say goodbye',
   open:"Hi, thanks for messaging The Corner Table! 🍝 How can I help you today?",openSuper:"Hi again from The Corner Table! 🍝 Would you like to book another table?",
-  hints:['I want a table for two.','Can I book a table for Friday?','Could we sit near the window?','What time do you close?'],
-  tips:[{match:/\bi want a table\b/i,wrong:'I want a table',right:"I'd like a table",why:'"I\'d like" sounds more polite than "I want".'}],
-  script:['Of course! Which day would you like, and for how many people?','Great. What time would you like to come?','Perfect. Can I take a first name for the booking?','Lovely! Any special requests, like a window seat?',"You're all booked! See you then 😊"]},
+  steps:[{hint:"I want a table for two.",reply:"Of course! Which day would you like to come?",tip:{match:/\bi want a table\b/i,wrong:"I want a table",right:"I'd like a table",why:"\"I'd like\" sounds more polite than \"I want\"."}},{hint:"This Friday, please.",reply:"Great. What time would you like?",tip:null},{hint:"At 7pm, please.",reply:"Perfect. Can I take a first name for the booking?",tip:null},{hint:"My name is Alex.",reply:"Thanks, Alex! Any special requests, like a window seat?",tip:null},{hint:"Could we sit near the window?",reply:"Of course! Table for two, Friday at 7pm, by the window. See you then 😊",tip:null}]},
  plans:{title:'Make weekend plans with a friend',who:'Emma is your friend',focus:'Suggestions & times',icon:'plans',bg:'#F3E6FF',
   role:"You are the learner's friend, texting to make plans for this weekend together. Suggest ideas, react to theirs, and agree on an activity, a day, a time and a place to meet.",end:'sum up the plan and say see you then',
   open:'Hey! Are you free this weekend? We should do something 😄',openSuper:'Hey! Any plans this weekend? Want to hang out? 😄',
-  hints:['Yes! How about the cinema?','I am free in Saturday.','What do you want to do?',"Let's meet at 3pm."],
-  tips:[{match:/\bin (saturday|sunday|monday|tuesday|wednesday|thursday|friday)\b/i,wrong:'in Saturday',right:'on Saturday',why:'Use "on" with days: on Saturday, on Monday.'}],
-  script:['Ooh, good idea! Saturday or Sunday works for me.','Nice! What time is good for you?','Perfect. Where should we meet?','Sounds great! Should we get food after?',"Yay, it's a plan! See you this weekend 👋"]},
+  steps:[{hint:"Yes! I am free in Saturday.",reply:"Perfect! What do you want to do?",tip:{match:/\bin (saturday|sunday)\b/i,wrong:"in Saturday",right:"on Saturday",why:"Use \"on\" with days: on Saturday, on Monday."}},{hint:"How about the cinema?",reply:"Great idea! What time is good for you?",tip:null},{hint:"Let's meet at 3pm.",reply:"3pm works! Where should we meet?",tip:null},{hint:"At the station near my house.",reply:"Sounds good! Should we get food after the film?",tip:null},{hint:"Yes, let's get pizza!",reply:"Yay, it's a plan! Cinema at 3, then pizza. See you Saturday 👋",tip:null}]},
  order:{title:'Fix a problem with an online order',who:'Emma is shop support',focus:'Explaining a problem',icon:'order',bg:'#DDF4FF',
   role:"You are a helpful customer support agent for an online clothes shop, chatting by text. The learner has a problem with an order (for example the wrong size, a late delivery or a damaged item). Ask what happened, show empathy, and offer a fix such as an exchange or a refund. Say you can see their order on your system; never ask for card details, an address or a password.",end:'confirm what will happen next and thank them',
   open:'Hi, this is Emma from customer support 👋 What can I help you with today?',openSuper:"Hi, it's Emma from customer support again 👋 How can I help today?",
-  hints:['My jacket is too small.','I receive the wrong size.','Can I change it for a bigger one?','How long does it take?'],
-  tips:[{match:/\bi receive the wrong\b/i,wrong:'I receive the wrong size',right:'I received the wrong size',why:'It already happened, so use the past tense.'}],
-  script:["Oh no, I'm sorry about that! What's the problem with your order?",'I see. Would you like a refund or a different size?','No problem! Which size would you like instead?','Done! The new one will arrive in 3 to 5 days. Anything else?','Thanks for your patience. Have a great day! 😊']}};
+  steps:[{hint:"I receive the wrong size.",reply:"Oh no, I'm sorry about that! Which item is it?",tip:{match:/\bi receive the wrong\b/i,wrong:"I receive the wrong size",right:"I received the wrong size",why:"It already happened, so use the past tense."}},{hint:"My jacket is too small.",reply:"I see. Would you like a refund or a bigger size?",tip:null},{hint:"Can I change it for a bigger one?",reply:"Of course! Which size would you like?",tip:null},{hint:"A large, please.",reply:"Done! Your large jacket will arrive in 3 to 5 days. Anything else?",tip:null},{hint:"No, that's all. Thank you!",reply:"You're welcome! Have a great day 😊",tip:null}]}};
 let topic='day',pendingSuper=false;
 $('tpList').innerHTML=Object.entries(TOPICS).map(([id,t])=>`<button class="tp" type="button" data-topic="${id}"><span class="ic" style="background:${t.bg}">${IC[t.icon]}</span><span><b>${esc(t.title)}</b><span class="r">${esc(t.who)}</span><i class="f">${esc(t.focus)}</i></span><svg class="go" width="18" height="18" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke="#AFAFAF" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>`).join('');
 $('tpList').addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(b)startChat(pendingSuper,b.dataset.topic)});
@@ -494,7 +512,7 @@ let hist=[],turn=0,MAX=5,busy=false,tips=[],isSuper=false,did={chat:false,call:f
 function segs(){$('segs').innerHTML=isSuper?'':Array.from({length:MAX},(_,i)=>`<i class="${i<turn?'f':''}"></i>`).join('')}
 function bubble(who,text){const row=document.createElement('div');row.className='row';if(who==='ai'){row.innerHTML='<span class="av" data-size="30"></span>';avatars(row)}else row.style.justifyContent='flex-end';const m=document.createElement('div');m.className='m'+(who==='me'?' me':'');m.textContent=text;row.appendChild(m);$('msgs').appendChild(row);row.scrollIntoView({block:'end'})}
 function fixCard(t){if(!t||!t.wrong||!t.right)return;tips.push(t);const d=document.createElement('div');d.className='fix';d.innerHTML=`<div class="h">Quick fix</div><s>${esc(t.wrong)}</s> → <ins>${esc(t.right)}</ins><small>${esc(t.why)}</small>`;$('msgs').appendChild(d);d.scrollIntoView({block:'end'})}
-function hints(){$('hints').innerHTML=TOPICS[topic].hints.map(h=>`<button class="hint" type="button">${esc(h)}</button>`).join('')}
+function hints(){const st=TOPICS[topic].steps[turn];$('hints').innerHTML=st?`<span style="flex:none;align-self:center;font-size:12px;font-weight:900;color:var(--mut);text-transform:uppercase">Try:</span><button class="hint" type="button">${esc(st.hint)}</button>`:''}
 $('hints').addEventListener('click',e=>{const b=e.target.closest('.hint');if(!b)return;if(b.id==='seeRes'){chatResult();return}$('inp').value=b.textContent;$('inp').focus()});
 function startChat(sup,tp){isSuper=sup;topic=TOPICS[tp]?tp:'day';const T=TOPICS[topic];MAX=sup?20:5;hist=[];turn=0;tips=[];$('msgs').innerHTML='';
   $('topicbar').innerHTML=`<span>${esc(T.title)}</span><i>${esc(T.focus)}</i>`;
@@ -514,9 +532,9 @@ $('comp').addEventListener('submit',async e=>{
     t.remove();const mine=[...document.querySelectorAll('#msgs .m.me')].pop();if(mine)mine.parentElement.remove();
     const n=document.createElement('div');n.className='fix';n.style.borderColor='var(--o)';n.innerHTML='<div class="h" style="color:var(--o2)">Connection hiccup</div>Emma didn\u2019t get that. Your message is back in the box: tap send again.';$('msgs').appendChild(n);n.scrollIntoView({block:'end'});setTimeout(()=>n.remove(),6000);
     hist.pop();turn--;segs();$('inp').value=v;busy=false;$('send').disabled=false;$('inp').focus();return;}
-  if(!r||!r.reply){const T=TOPICS[topic];const tip=T.tips.find(x=>x.match.test(v));r={reply:T.script[Math.min(turn-1,T.script.length-1)],tip:tip?{wrong:tip.wrong,right:tip.right,why:tip.why}:null}}
+  if(!r||!r.reply){const st=TOPICS[topic].steps[turn-1];const tp=st&&st.tip&&st.tip.match.test(v)?st.tip:null;r={reply:st?st.reply:"That's great! Tell me more 😊",tip:tp?{wrong:tp.wrong,right:tp.right,why:tp.why}:null}}
   t.remove();fixCard(r.tip);bubble('ai',r.reply);hist.push({role:'assistant',content:r.reply});
-  busy=false;$('send').disabled=false;
+  busy=false;$('send').disabled=false;hints();
   if(!isSuper&&turn>=MAX)$('hints').innerHTML='<button class="hint" type="button" id="seeRes" style="border-color:var(--g);color:var(--g2);font-weight:900">See my result →</button>';
   if(isSuper&&turn===3)$('hints').insertAdjacentHTML('afterbegin','<button class="hint" type="button" id="seeRes" style="border-color:var(--g);color:var(--g2);font-weight:900">See my level →</button>');
 });
@@ -532,24 +550,9 @@ async function chatResult(){did.chat=true;show('result');$('res').innerHTML='<di
   if(!fb){fb={...FALLBACK.chat,focus:TOPICS[topic].focus.toLowerCase()};if(tips.length)fb.fixes=tips.slice(0,3)}
   renderResult('chat',fb)}
 
-/* ---------- video call (UX prototype) ---------- */
-const VL=[
- {ai:'Hi! Can you hear me okay? So, what did you do at the weekend?',you:'Uh… on Saturday I… I go to the cinema with my friends.'},
- {ai:'Oh nice! What film did you see?',you:'We saw an action movie. It was very… exciting.'},
- {ai:'I love action films! Do you go to the cinema a lot?',you:'Not so much. Maybe one time a month.'}];
-let vi=0,tm=[],sec=0,clock=null;
-const clear=()=>{tm.forEach(clearTimeout);tm=[];clearInterval(clock)};
-function caps(who,txt){$('caps').innerHTML=who?`<b class="${who==='You'?'you':''}">${esc(who)}:</b> ${esc(txt)}`:esc(txt)}
-function emmaTalks(){const l=VL[vi];$('vstate').textContent='Emma is talking…';$('ring').classList.add('talk');caps('Emma',l.ai);$('mic').disabled=true;$('mic').classList.remove('live');
-  tm.push(setTimeout(()=>{$('ring').classList.remove('talk');$('vstate').textContent='Your turn: tap the mic to answer';$('mic').disabled=false},2800))}
-function startCall(){clear();vi=0;sec=0;$('ctime').textContent='00:00';show('call');$('vstate').textContent='Calling Emma…';caps('','Connecting…');$('mic').disabled=true;
-  clock=setInterval(()=>{sec++;$('ctime').textContent=`${String(sec/60|0).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`},1000);
-  tm.push(setTimeout(emmaTalks,1300))}
-$('mic').addEventListener('click',()=>{if($('mic').disabled)return;const l=VL[vi];$('mic').disabled=true;$('mic').classList.add('live');$('vstate').textContent='Listening…';caps('You','…');
-  tm.push(setTimeout(()=>caps('You',l.you),1100));
-  tm.push(setTimeout(()=>{$('mic').classList.remove('live');vi++;if(vi<VL.length)emmaTalks();else{$('vstate').textContent='Call complete';caps('Emma','You did really well! Talk next time 👋');tm.push(setTimeout(endCall,2000))}},2700))});
-function endCall(){clear();did.call=true;renderResult('call',FALLBACK.call)}
-$('hang').addEventListener('click',endCall);
+/* ---------- video call: static prototype screen ---------- */
+function startCall(){did.call=true;show('call');renderPills()}
+$('callNext').addEventListener('click',()=>{renderPills();show(did.chat?'locked':'choose')});
 $('goCall').addEventListener('click',startCall);
 
 /* ---------- result ---------- */
@@ -574,7 +577,7 @@ function renderResult(kind,fb){
   </div>`;
   const o=$('tryOther');if(o)o.onclick=()=>kind==='chat'?startCall():pickTopic(false);
   $('pChat').textContent=did.chat?'Done ✓':'Free at checkpoint';$('pChat').className='pill '+(did.chat?'done':'free');
-  $('pCall').textContent=did.call?'Done ✓':'Free at checkpoint';$('pCall').className='pill '+(did.call?'done':'free');
+  
 }
 
 /* ---------- reward ladder ---------- */
@@ -585,7 +588,7 @@ $('tiers').innerHTML=TIERS.map(([d,b,s,k])=>`<div class="tier ${k==='now'?'now':
 $('startTrial').addEventListener('click',()=>{const d=new Date();d.setDate(d.getDate()+7);$('endDate').textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});show('started')});
 function confetti(){const c=$('conf');const cols=['#58CC02','#1CB0F6','#FFC800','#FF9600','#FF4B4B','#CE82FF'];c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%6]};animation-delay:${Math.random()*.8}s"></i>`).join('')}
 $('restart').addEventListener('click',()=>{did={chat:false,call:false};isSuper=false;renderPills();show('home')});
-function renderPills(){$('pChat').textContent='Free at checkpoint';$('pChat').className='pill free';$('pCall').textContent='Free at checkpoint';$('pCall').className='pill free'}
+function renderPills(){$('pChat').textContent=did.chat?'Done ✓':'Free at checkpoint';$('pChat').className='pill '+(did.chat?'done':'free');$('pCall').textContent=did.call?'Seen ✓':'Prototype';$('pCall').className='pill '+(did.call?'done':'free')}
 
 show('home');
 }
