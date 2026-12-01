@@ -34,25 +34,45 @@ function limited(ip) {
 const clean = (v, n) => String(v ?? "").slice(0, n);
 
 // ---------- Gemini ----------
+// Pull the JSON object out of the model's text, even if it adds stray words or code fences.
+function extractJSON(out) {
+  const t = String(out).replace(/```(json)?/g, "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("No JSON in reply: " + t.slice(0, 120));
+  return JSON.parse(t.slice(a, b + 1));
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let noThinking = true; // turn off "thinking" so short replies are fast and never cut off; switched off if a model rejects it
+
 async function gemini(system, text) {
-  const call = () => fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-    {
+  const call = () => {
+    const generationConfig = { responseMimeType: "application/json", temperature: 0.8, maxOutputTokens: 4096 };
+    if (noThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.8, maxOutputTokens: 2048 },
-      }),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text }] }], generationConfig }),
+      signal: AbortSignal.timeout(20000),
+    });
+  };
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      let r = await call();
+      if (r.status === 404) { await pickModel(); r = await call(); }                      // model name retired
+      if (r.status === 400 && noThinking) { noThinking = false; r = await call(); }       // model rejects the thinking setting
+      if (r.status === 429 || r.status >= 500) throw new Error(`Gemini ${r.status} (busy)`); // retry after a pause
+      if (!r.ok) throw new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 300)}`);
+      const d = await r.json();
+      const out = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
+      return extractJSON(out);
+    } catch (e) {
+      lastErr = e;
+      console.error(`Attempt ${attempt} failed: ${e.message}`);
+      if (attempt < 3) await sleep(attempt * 1500);
     }
-  );
-  let r = await call();
-  if (r.status === 404) { await pickModel(); r = await call(); } // model name retired: find a current one
-  if (!r.ok) throw new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  const d = await r.json();
-  const out = (d.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-  return JSON.parse(out.replace(/^```(json)?\s*|\s*```$/g, "").trim());
+  }
+  throw lastErr;
 }
 
 async function pickModel() {

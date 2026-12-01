@@ -422,7 +422,7 @@ demoBox.addEventListener('change',setStatus);
 })();
 const parse=t=>JSON.parse(String(t).replace(/^```(json)?\s*|\s*```$/g,'').trim());
 async function ask(kind,payload){
-  if(mode==='server'){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+  if(mode==='server'){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);
     try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:kind,...payload}),signal:ctl.signal});if(!r.ok)throw new Error('server '+r.status);return await r.json()}finally{clearTimeout(to)}}
   const prompt=kind==='chat'
     ?`${RULES_CHAT}\n\nConversation so far:\n${payload.history.map(m=>`${m.role==='user'?'Learner':'Emma'}: ${m.content}`).join('\n')}\n\nThis is learner message ${payload.turn} of ${payload.max}.${payload.turn>=payload.max?' This is the last turn: say a warm goodbye instead of asking a question.':''}`
@@ -455,8 +455,13 @@ $('comp').addEventListener('submit',async e=>{
   busy=true;$('send').disabled=true;$('inp').value='';bubble('me',v);hist.push({role:'user',content:v});turn++;segs();
   const t=document.createElement('div');t.className='row';t.innerHTML='<span class="av" data-size="30"></span><div class="m typing"><i></i><i></i><i></i></div>';avatars(t);$('msgs').appendChild(t);t.scrollIntoView({block:'end'});
   let r;
-  if(live()){try{r=await ask('chat',{history:hist,turn,max:MAX})}catch(err){r=null;$('chatSub').textContent='AI busy, using demo replies'}}
+  const wasLive=live();
+  if(wasLive){try{r=await ask('chat',{history:hist,turn,max:MAX});$('chatSub').textContent=isSuper?'Super · unlimited chats':'Checkpoint chat · live AI'}catch(err){r=null}}
   else await new Promise(res=>setTimeout(res,900));
+  if(wasLive&&(!r||!r.reply)){
+    t.remove();const mine=[...document.querySelectorAll('#msgs .m.me')].pop();if(mine)mine.parentElement.remove();
+    const n=document.createElement('div');n.className='fix';n.style.borderColor='var(--o)';n.innerHTML='<div class="h" style="color:var(--o2)">Connection hiccup</div>Emma didn\u2019t get that. Your message is back in the box: tap send again.';$('msgs').appendChild(n);n.scrollIntoView({block:'end'});setTimeout(()=>n.remove(),6000);
+    hist.pop();turn--;segs();$('inp').value=v;busy=false;$('send').disabled=false;$('inp').focus();return;}
   if(!r||!r.reply)r=SCRIPT[Math.min(turn-1,SCRIPT.length-1)];
   t.remove();fixCard(r.tip);bubble('ai',r.reply);hist.push({role:'assistant',content:r.reply});
   busy=false;$('send').disabled=false;
